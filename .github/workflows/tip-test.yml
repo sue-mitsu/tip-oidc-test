@@ -1,0 +1,24 @@
+name: tip-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  tip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assume role with GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::687445184091:role/tip-test-role
+          aws-region: ap-northeast-1
+
+      - name: Who am I
+        run: aws sts get-caller-identity
+
+      - name: Read the object allowed only by TIP conditions
+        run: aws s3 cp s3://tip-test-687445184091-ap-northeast-1/reports/example.txt -
